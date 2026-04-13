@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Android build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+android/.kotlin/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+
+# JDK (bundled, too large for git)
+jdk/
+android/jdk21/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# APK files (large binaries, tracked in releases instead)
+*.apk

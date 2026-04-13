@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1", "name": "Phase 1: Foundation", "duration": "4 Months",
+    "workouts": [
+      { "day": "Mon", "type": "Strength A", "desc": "Bench Press 3x8, OHP 3x8, Push-ups 3xmax, Core circuit 3 rounds" },
+      { "day": "Tue", "type": "Run", "desc": "Easy Zone 2 run (20-25 min), Walk breaks allowed, Cadence drills" },
+      { "day": "Wed", "type": "Strength B", "desc": "Back Squat 3x8, RDL 3x8, Lunges 3x10/leg, Hip mobility" },
+      { "day": "Thu", "type": "Swim", "desc": "Warm-up 100m kick, 6x50m freestyle, Drills, Cool-down 100m back" },
+      { "day": "Fri", "type": "Strength C", "desc": "Deadlift 3x5, Barbell Row 3x8, Pull-ups 3x8, Face pulls" },
+      { "day": "Sat", "type": "Long Run", "desc": "Long Zone 2 run/walk (50-70 min) or stationary bike" },
+      { "day": "Sun", "type": "Rest", "desc": "20-30 min walk, Foam roll + stretch" }
+    ]
+  },
+  {
+    "id": "2", "name": "Phase 2: Build", "duration": "6 Months",
+    "workouts": [
+      { "day": "Mon", "type": "Strength", "desc": "Squat 4x5, Bench 4x5, Pull-ups 4x6" },
+      { "day": "Tue", "type": "Run", "desc": "Zone 2 run 35-40 min, 4x30s strides" },
+      { "day": "Wed", "type": "Swim", "desc": "8x100m, bilateral breathing drill" },
+      { "day": "Thu", "type": "Strength", "desc": "Deadlift 4x4, OHP 4x5, Row 4x6" },
+      { "day": "Fri", "type": "Interval Run", "desc": "4x5 min Zone 3 (90s easy)" },
+      { "day": "Sat", "type": "Brick", "desc": "Bike 45-60 min immediately Run 15-20 min" },
+      { "day": "Sun", "type": "Rest", "desc": "Walk 30 min, Stretch 20 min" }
+    ]
+  },
+  {
+    "id": "3", "name": "Phase 3: Develop", "duration": "8 Months",
+    "workouts": [
+      { "day": "Mon", "type": "Strength", "desc": "Squat 4x4, Deadlift 3x3, Pull-ups 4x5" },
+      { "day": "Tue", "type": "Swim", "desc": "5x200m freestyle, Kick set 4x50m" },
+      { "day": "Wed", "type": "Tempo Run", "desc": "20 min tempo (Zone 4) 50m total" },
+      { "day": "Thu", "type": "Bike", "desc": "60 min endurance ride with 3x10 min Zone 3" },
+      { "day": "Fri", "type": "Swim", "desc": "10x100m negative split, Drill work" },
+      { "day": "Sat", "type": "Long Brick", "desc": "Bike 90-120 min, Run 30-40 min immediately" },
+      { "day": "Sun", "type": "Rest", "desc": "Long walk 45 min, Yoga" }
+    ]
+  },
+  {
+    "id": "4", "name": "Phase 4: Half Ironman", "duration": "6 Months",
+    "workouts": [
+      { "day": "Mon", "type": "Swim", "desc": "2000m structured sets, 8x50m sprint" },
+      { "day": "Tue", "type": "Run", "desc": "60 min Zone 2 long run (12-13km)" },
+      { "day": "Wed", "type": "Bike", "desc": "90 min endurance ride, 2x20 min Zone 3" },
+      { "day": "Thu", "type": "Swim", "desc": "Threshold set 5x400m race-pace" },
+      { "day": "Fri", "type": "Interval Run", "desc": "6x1km at 10k race pace" },
+      { "day": "Sat", "type": "Long Brick", "desc": "Bike 120-150 min, Run 45-60 min immediately" },
+      { "day": "Sun", "type": "Rest", "desc": "Walk/yoga only. Full rest mandatory" }
+    ]
+  },
+  {
+    "id": "5", "name": "Phase 5: Full Ironman", "duration": "7 Months",
+    "workouts": [
+      { "day": "Mon", "type": "Swim", "desc": "3000-3500m structured" },
+      { "day": "Tue", "type": "Long Run", "desc": "90 min Zone 2 (~17km)" },
+      { "day": "Wed", "type": "Long Bike", "desc": "3-4 hr endurance ride (80-100km)" },
+      { "day": "Thu", "type": "Swim + Run", "desc": "Swim 2000m + Run 20 min" },
+      { "day": "Fri", "type": "Tempo + Strength", "desc": "40 min tempo run, Gym maintenance" },
+      { "day": "Sat", "type": "Race Sim", "desc": "Bike 150-180km followed by Run 60-90 min" },
+      { "day": "Sun", "type": "Rest", "desc": "Mandatory full rest" }
+    ]
+  }
+]
