@@ -1,0 +1,541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Vira — Ironman Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<header class="app-header">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+    <div style="min-width:0;">
+      <div class="header-tag"><span class="vira-brand">VIRA</span> · <span id="dateDisplay">—</span></div>
+      <div class="current-phase" id="headerPhaseDisplay">Loading…</div>
+    </div>
+  </div>
+</header>
+
+<section class="app-view active" id="view-dashboard">
+  <h1 class="view-title">Today's Overview</h1>
+  <div class="date-display">Current State · Daily</div>
+
+  <div class="card">
+    <h3>Nutrition Summary</h3>
+    <div class="macros-circles">
+      <div class="macro-circle"><span class="m-val" id="macroCals">0</span><span class="m-lbl">Kcal</span></div>
+      <div class="macro-circle protein"><span class="m-val" id="macroPro">0g</span><span class="m-lbl">Protein</span></div>
+      <div class="macro-circle carbs"><span class="m-val" id="macroCarbs">0g</span><span class="m-lbl">Carbs</span></div>
+      <div class="macro-circle fats"><span class="m-val" id="macroFats">0g</span><span class="m-lbl">Fats</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="water-header-row">
+      <h3>Water Intake <span style="font-size:11px;color:var(--text-3);font-family:'JetBrains Mono',monospace;margin-left:6px;">(250ml)</span></h3>
+      <button class="water-reset-btn" id="btnResetWater" title="Reset">🗑</button>
+    </div>
+    <div class="date-picker-row" style="margin-top:10px;">
+      <button class="strip-nav" id="btnWaterDatePrev">◀</button>
+      <input type="date" id="waterDatePicker">
+      <button class="strip-nav" id="btnWaterDateNext">▶</button>
+    </div>
+    <div class="logging-for-label" id="waterEditingLabel" style="display:none; margin-bottom:10px;"></div>
+    <div class="water-tracker">
+      <button class="btn-icon" id="btnRemoveWater">−</button>
+      <div>
+        <div class="water-count" id="waterCount">0</div>
+        <div class="water-liters" id="waterLiters">(0.00 L)</div>
+      </div>
+      <button class="btn-icon" id="btnAddWater">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Today's Prescribed Workout</h3>
+    <div class="workout-info" id="todayWorkoutCard">Loading...</div>
+    <div class="workout-date-row" id="workoutDateRow" style="margin-top:14px;">
+      <span class="logging-for-label">Logging for:</span>
+      <input type="date" id="workoutLogDate" class="inline-date-input">
+    </div>
+    <button class="btn-primary workout-complete-row" id="btnCompleteWorkout">Mark Completed</button>
+  </div>
+</section>
+
+<section class="app-view" id="view-nutrition">
+  <h1 class="view-title">Food Log</h1>
+  <div class="date-display">Nutrition Tracking</div>
+
+  <div class="card">
+    <div class="date-picker-row">
+      <button class="strip-nav" id="btnFoodDatePrev">◀</button>
+      <input type="date" id="foodLogDate">
+      <button class="strip-nav" id="btnFoodDateNext">▶</button>
+    </div>
+    <div class="logging-for-label" id="foodLoggingForLabel" style="display:none;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Add Food</h3>
+    <div class="search-box">
+      <input type="text" class="form-input" id="foodSearch" placeholder="Search foods…">
+      <button class="btn-search" id="btnSearch">Search</button>
+    </div>
+    <div class="recent-foods-list" id="recentFoodsList"></div>
+    <div class="food-action-btns">
+      <button class="food-action-btn create-btn" id="btnOpenCustomFood">+ Create Custom Food</button>
+      <button class="food-action-btn myfood-btn" id="btnOpenMyFoods">My Saved Foods</button>
+    </div>
+    <div class="search-results" id="searchResults" style="margin-top:14px;"></div>
+  </div>
+
+  <div class="card">
+    <h3 id="foodLogTitle">Today's Log</h3>
+    <div id="dailyFoodLog"></div>
+  </div>
+
+  <div class="card samsung-history-card" id="nutritionHistoryCard">
+    <h3>Nutrition History</h3>
+    <div class="samsung-date-strip">
+      <button class="strip-nav" id="historyStripPrev">◀</button>
+      <div class="strip-dates" id="historyStripDates"></div>
+      <button class="strip-nav" id="historyStripNext">▶</button>
+    </div>
+    <div class="samsung-chart-wrap"><canvas id="historyChart"></canvas></div>
+    <div class="samsung-day-detail">
+      <div class="samsung-detail-date" id="historyDetailDate">Select a day</div>
+      <div class="samsung-detail-macros">
+        <div class="sdm-item"><span class="sdm-dot" style="background:var(--lime);"></span><span class="sdm-label">Calories</span><span class="sdm-val" id="histDetailCal">—</span></div>
+        <div class="sdm-item"><span class="sdm-dot" style="background:var(--blue);"></span><span class="sdm-label">Protein</span><span class="sdm-val" id="histDetailPro">—</span></div>
+        <div class="sdm-item"><span class="sdm-dot" style="background:var(--teal);"></span><span class="sdm-label">Carbs</span><span class="sdm-val" id="histDetailCarb">—</span></div>
+        <div class="sdm-item"><span class="sdm-dot" style="background:var(--orange);"></span><span class="sdm-label">Fats</span><span class="sdm-val" id="histDetailFat">—</span></div>
+      </div>
+    </div>
+    <div class="samsung-week-summary">
+      <span class="sws-label">Weekly Avg</span>
+      <span class="sws-value" id="histWeekAvgCal">—</span>
+      <span class="sws-unit">kcal/day</span>
+    </div>
+  </div>
+
+  <div class="card samsung-history-card" id="waterHistoryCard">
+    <h3>💧 Water History</h3>
+    <div class="samsung-date-strip">
+      <button class="strip-nav" id="waterStripPrev">◀</button>
+      <div class="strip-dates" id="waterStripDates"></div>
+      <button class="strip-nav" id="waterStripNext">▶</button>
+    </div>
+    <div class="samsung-chart-wrap"><canvas id="waterHistoryChart"></canvas></div>
+    <div class="samsung-day-detail">
+      <div class="samsung-detail-date" id="waterDetailDate">Today</div>
+      <div class="samsung-detail-macros">
+        <div class="sdm-item"><span class="sdm-dot" style="background:var(--blue);"></span><span class="sdm-label">Intake</span><span class="sdm-val" id="waterDetailGlasses">—</span></div>
+      </div>
+    </div>
+    <div class="samsung-week-summary">
+      <span class="sws-label">Daily Avg</span>
+      <span class="sws-value" id="waterWeekAvg">—</span>
+      <span class="sws-unit">L/day</span>
+    </div>
+  </div>
+</section>
+
+<section class="app-view" id="view-plan">
+  <h1 class="view-title">Training Plan</h1>
+  <div class="date-display">Fully Customisable</div>
+
+  <div class="phase-tabs" id="planSubTabs">
+    <button class="phase-tab active" data-plan-target="plan-roadmap">Roadmap</button>
+    <button class="phase-tab" data-plan-target="plan-schedule">Daily Schedule</button>
+    <button class="phase-tab" id="btnEditMode">Edit</button>
+  </div>
+
+  <!-- ═══ CUSTOM ROADMAP ═══ -->
+  <div class="phase-content active" id="plan-roadmap">
+    <div class="card">
+      <h3>Your Roadmap</h3>
+      <div id="customRoadmapList"></div>
+      <div class="roadmap-add-btns" id="roadmapAddBtns" style="display:none; gap:8px; margin-top:14px;">
+        <button class="btn-secondary" id="btnAddPhase" style="flex:1;">+ Add Phase</button>
+        <button class="btn-secondary" id="btnAddPlan" style="flex:1;">+ Add Training Plan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Exercise Tutorials</h3>
+      <div class="yt-links-grid">
+        <a class="yt-link" href="https://www.youtube.com/watch?v=ultWZbUMPL8" target="_blank"><span class="yt-icon">▶</span>Back Squat — Alan Thrall</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=r4MzxtBKyNE" target="_blank"><span class="yt-icon">▶</span>Deadlift — Alan Thrall</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=4Y2ZdHCOXok" target="_blank"><span class="yt-icon">▶</span>Bench Press — Jeff Nippard</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=2yjwXTZQDDI" target="_blank"><span class="yt-icon">▶</span>Overhead Press — Jeff Nippard</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=eGo4IYlbE5g" target="_blank"><span class="yt-icon">▶</span>Pull-ups — Athlean-X</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=kBWAon7ItDw" target="_blank"><span class="yt-icon">▶</span>Barbell Row — Athlean-X</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=s2qXnEVYBWk" target="_blank"><span class="yt-icon">▶</span>Freestyle — Effortless Swimming</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=cA8FVxOwDpA" target="_blank"><span class="yt-icon">▶</span>Zone 2 Running — GTN</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=BhMIh__VmoY" target="_blank"><span class="yt-icon">▶</span>Cycling Cadence — GTN</a>
+        <a class="yt-link" href="https://www.youtube.com/watch?v=F3xUwWsiMDE" target="_blank"><span class="yt-icon">▶</span>Brick Workout — GTN</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CUSTOM DAILY SCHEDULE ═══ -->
+  <div class="phase-content" id="plan-schedule">
+    <div class="card">
+      <h3>Daily Routine</h3>
+      <div class="schedule-controls">
+        <select class="form-select" id="schedulePhaseSelect" style="margin-bottom:10px;">
+          <option value="global">Global (No Phase)</option>
+        </select>
+        <div class="schedule-date-row" style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap;">For Date</label>
+          <input type="date" class="form-input" id="scheduleDatePicker" style="margin-bottom:0; flex:1;">
+        </div>
+      </div>
+      <div id="dailyScheduleEntries"></div>
+      <button class="btn-secondary" id="btnAddScheduleEntry" style="margin-top:12px;">+ Add Time Block</button>
+      <button class="btn-primary" id="btnSaveSchedule" style="margin-top:12px;">Save Routine</button>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <button class="btn-secondary" id="btnSaveAsDefault" style="flex:1;">Set as Default</button>
+        <button class="btn-secondary" id="btnClearSchedule" style="flex:1; border-color:rgba(232,72,85,.5); color:var(--danger);">Clear</button>
+      </div>
+      <button class="btn-link-action" id="btnScheduleUseDefault" style="margin-top:10px;">📋 Load Default Routine</button>
+    </div>
+  </div>
+</section>
+
+<section class="app-view" id="view-sleep">
+  <h1 class="view-title">Sleep Tracker</h1>
+  <div class="date-display">Recovery &amp; rest</div>
+
+  <div class="card">
+    <h3>Log Sleep</h3>
+    <div class="logging-for-label" style="margin-bottom:10px;">Logging for: <input type="date" id="sleepLogDate" class="inline-date-input"></div>
+    <div class="sleep-form">
+      <div class="sleep-time-row">
+        <div><label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;">Bedtime</label><input type="time" id="sleepBedtime" class="form-input"></div>
+        <div><label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;">Wake Time</label><input type="time" id="sleepWakeTime" class="form-input"></div>
+      </div>
+      <div class="sleep-duration-display" id="sleepDurationDisplay">7 hr 0 min</div>
+      <div>
+        <label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;">Quality Rating</label>
+        <div class="sleep-quality-stars" id="sleepQualityStars">
+          <span class="star" data-val="1">★</span><span class="star" data-val="2">★</span><span class="star" data-val="3">★</span><span class="star" data-val="4">★</span><span class="star" data-val="5">★</span>
+        </div>
+      </div>
+      <textarea class="form-input" id="sleepNotes" placeholder="Notes (optional)" rows="2"></textarea>
+      <button class="btn-primary" id="btnLogSleep">Log Sleep</button>
+    </div>
+  </div>
+
+  <div class="card nap-section-card">
+    <div class="nap-toggle-header" id="napToggleHeader">
+      <h3>💤 Log a Nap</h3>
+      <span class="nap-chevron" id="napChevron">▼</span>
+    </div>
+    <div id="napFormBody" style="display:none; margin-top:14px;">
+      <div class="logging-for-label" style="margin-bottom:10px;">Date: <input type="date" id="napLogDate" class="inline-date-input"></div>
+      <div class="sleep-time-row">
+        <div><label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;">Start</label><input type="time" id="napStartTime" class="form-input"></div>
+        <div><label style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-3);letter-spacing:1.5px;text-transform:uppercase;">End</label><input type="time" id="napEndTime" class="form-input"></div>
+      </div>
+      <div class="sleep-duration-display" id="napDurationDisplay">1 hr 0 min</div>
+      <button class="btn-primary" id="btnLogNap" style="margin-top:12px;">Log Nap</button>
+    </div>
+  </div>
+
+  <div class="card samsung-history-card" id="sleepHistoryCard">
+    <h3>Sleep History (Last 7 Days)</h3>
+    <div class="samsung-chart-wrap"><canvas id="sleepHistoryChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h3>Sleep Stats</h3>
+    <div class="sleep-stats-grid">
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="sleepAvgDuration">—</div><div class="sleep-stat-lbl">Avg Nightly</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="sleepAvgBedtime">—</div><div class="sleep-stat-lbl">Avg Bedtime</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="sleepAvgWakeTime">—</div><div class="sleep-stat-lbl">Avg Wake</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="sleepBestNight">—</div><div class="sleep-stat-lbl">Best Night</div></div>
+      <div class="sleep-stat-card" style="grid-column:1/-1;"><div class="sleep-stat-val" id="sleepAvgNap">—</div><div class="sleep-stat-lbl">Avg Daily Nap</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Sleep Log History</h3>
+    <div class="sleep-log-history" id="sleepLogHistory"></div>
+  </div>
+</section>
+
+<section class="app-view" id="view-analytics">
+  <h1 class="view-title">Lifetime Analytics</h1>
+  <div class="date-display">Your Journey</div>
+
+  <div class="card">
+    <h3>Your Journey</h3>
+    <div class="lifetime-stats">
+      <div class="life-stat"><span class="ls-num" id="statDaysSinceInstall">0</span><span class="ls-lbl">Days Since Start</span></div>
+      <div class="life-stat logged"><span class="ls-num" id="statDaysLogged">0</span><span class="ls-lbl">Days Logged</span></div>
+      <div class="life-stat streak streak-full"><span class="ls-num" id="statCurrentStreak">0</span><span class="ls-lbl">Current Streak</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Streaks &amp; Consistency</h3>
+    <div class="streak-bar-wrap">
+      <div class="streak-row"><span class="streak-label">Logging Rate</span><div class="streak-bar"><div class="streak-fill" id="logRateBar" style="width:0%"></div></div><span class="streak-pct" id="logRatePct">0%</span></div>
+      <div class="streak-row"><span class="streak-label">Longest Streak</span><span class="streak-val" id="statLongestStreak">0 days</span></div>
+      <div class="streak-row"><span class="streak-label">Workout Rate</span><div class="streak-bar"><div class="streak-fill workout-fill" id="workoutRateBar" style="width:0%"></div></div><span class="streak-pct" id="workoutRatePct">0%</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Activity Heatmap</h3>
+    <div class="heatmap-phase-monitor">
+      <select class="form-select" id="heatmapPhaseFilter" style="margin-bottom:10px;">
+        <option value="all">All Phases</option>
+      </select>
+      <div class="heatmap-phase-stats" id="heatmapPhaseStats"></div>
+    </div>
+    <div class="heatmap-nav">
+      <button class="strip-nav" id="heatmapPrev">◀</button>
+      <span class="heatmap-month-label" id="heatmapMonthLabel">—</span>
+      <button class="strip-nav" id="heatmapNext">▶</button>
+    </div>
+    <div class="heatmap-legend">
+      <div class="hl-item"><div class="hl-box hl-none"></div>No data</div>
+      <div class="hl-item"><div class="hl-box hl-food"></div>Food only</div>
+      <div class="hl-item"><div class="hl-box hl-workout"></div>Workout only</div>
+      <div class="hl-item"><div class="hl-box hl-both"></div>Both</div>
+    </div>
+    <div class="heatmap-grid" id="heatmapGrid"></div>
+  </div>
+
+  <div class="card samsung-history-card" id="workoutCompletionCard">
+    <h3>Workout Completion</h3>
+    <div class="samsung-chart-wrap"><canvas id="workoutCompletionChart"></canvas></div>
+    <div class="sleep-stats-grid">
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="workoutCompRate">—</div><div class="sleep-stat-lbl">Completion Rate</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="workoutStreakVal">—</div><div class="sleep-stat-lbl">Current Streak</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="nutritionTrendCard">
+    <h3>Nutrition Trend</h3>
+    <div class="range-selector">
+      <button class="range-btn active" data-range="7">7D</button>
+      <button class="range-btn" data-range="30">30D</button>
+      <button class="range-btn" data-range="90">90D</button>
+      <button class="range-btn" data-range="all">All</button>
+    </div>
+    <div class="samsung-chart-wrap"><canvas id="chartCalories"></canvas></div>
+    <div class="samsung-chart-wrap" style="margin-top:10px;"><canvas id="chartMacros"></canvas></div>
+  </div>
+
+  <div class="card" id="macroBreakdownCard">
+    <h3>Macros Breakdown</h3>
+    <div class="daily-avg-row">
+      <div class="daily-avg-item"><div class="daily-avg-num" id="avgCals" style="color:var(--lime);">—</div><div class="daily-avg-lbl">Avg Kcal</div></div>
+      <div class="daily-avg-item"><div class="daily-avg-num" id="avgPro" style="color:var(--blue);">—</div><div class="daily-avg-lbl">Protein</div></div>
+      <div class="daily-avg-item"><div class="daily-avg-num" id="avgCarbs" style="color:var(--teal);">—</div><div class="daily-avg-lbl">Carbs</div></div>
+      <div class="daily-avg-item"><div class="daily-avg-num" id="avgFats" style="color:var(--orange);">—</div><div class="daily-avg-lbl">Fats</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🌙 Sleep Overview</h3>
+    <div class="sleep-stats-grid">
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="dataSleepAvgDuration">—</div><div class="sleep-stat-lbl">Avg Duration (7d)</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="dataSleepAvgBedtime">—</div><div class="sleep-stat-lbl">Avg Bedtime</div></div>
+      <div class="sleep-stat-card"><div class="sleep-stat-val" id="dataSleepAvgWakeTime">—</div><div class="sleep-stat-lbl">Avg Wake</div></div>
+    </div>
+    <div class="samsung-chart-wrap" style="margin-top:12px;"><canvas id="dataSleepChart"></canvas></div>
+    <button class="btn-link-action" id="btnViewFullSleep" style="margin-top:14px;">View Full Sleep Data →</button>
+  </div>
+
+  <div class="card">
+    <h3>📦 Data Management</h3>
+    <p style="font-size:12px; color:var(--text-3); margin-bottom:14px; line-height:1.6;">Export your data as a JSON backup or import to restore.</p>
+    <div class="csv-btn-row">
+      <button class="btn-secondary" id="btnExportData">Export Data</button>
+      <button class="btn-secondary" id="btnImportData">Import Data</button>
+    </div>
+    <input type="file" id="importFileInput" accept=".json" style="display:none;">
+  </div>
+
+  <div class="card">
+    <h3>📊 CSV Logs</h3>
+    <p style="font-size:12px; color:var(--text-3); margin-bottom:14px; line-height:1.6;">Export all logs as CSV, or re-import a previous export.</p>
+    <div class="csv-btn-row">
+      <button class="btn-secondary" id="btnExportCSV">Export CSV</button>
+      <button class="btn-secondary" id="btnImportCSV">Import CSV</button>
+    </div>
+    <input type="file" id="importCSVInput" accept=".csv" style="display:none;">
+  </div>
+</section>
+
+<div class="chart-detail-view" id="chartDetailView">
+  <div class="chart-detail-header">
+    <button class="chart-detail-back" id="chartDetailBack">←</button>
+    <div>
+      <div class="chart-detail-title" id="chartDetailTitle">Chart Detail</div>
+      <div class="chart-detail-range" id="chartDetailRange"></div>
+    </div>
+  </div>
+  <div class="chart-detail-canvas"><canvas id="chartDetailCanvas"></canvas></div>
+  <div class="chart-detail-stats" id="chartDetailStats"></div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="view-dashboard">
+    <div class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+    <span class="label">State</span>
+  </button>
+  <button class="nav-item" data-target="view-nutrition">
+    <div class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+    <span class="label">Fuel</span>
+  </button>
+  <button class="nav-item" id="navTrain" data-target="view-plan">
+    <div class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2"/><path d="M10 22v-5l-1-1 3-5 2 3h3"/><path d="M4 10h3l3 2"/></svg></div>
+    <span class="label">Train</span>
+  </button>
+  <button class="nav-item" data-target="view-sleep">
+    <div class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></div>
+    <span class="label">Sleep</span>
+  </button>
+  <button class="nav-item" data-target="view-analytics">
+    <div class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+    <span class="label">Data</span>
+  </button>
+</nav>
+
+<div class="modal" id="foodModal">
+  <div class="modal-content">
+    <h3 id="modalFoodName">Food</h3>
+    <div class="modal-subtitle" id="modalFoodMacros">—</div>
+    <div class="form-group"><label>Servings</label><input type="number" class="form-input" id="modalServings" value="1" step="0.1" min="0.1"></div>
+    <div class="form-group"><label>Meal Type</label>
+      <select class="form-select" id="modalMealType">
+        <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Pre-workout</option><option>Post-workout</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelFood">Cancel</button>
+      <button class="btn-primary" id="btnSaveFood">Log Food</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editFoodModal">
+  <div class="modal-content">
+    <h3 id="editFoodName">Edit Food</h3>
+    <div class="modal-subtitle">Adjust servings or meal type</div>
+    <div class="form-group"><label>Servings</label><input type="number" class="form-input" id="editFoodServings" step="0.1" min="0.1"></div>
+    <div class="form-group"><label>Meal Type</label>
+      <select class="form-select" id="editFoodMealType">
+        <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Pre-workout</option><option>Post-workout</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelEditFood">Cancel</button>
+      <button class="btn-primary" id="btnSaveEditFood">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="customFoodModal">
+  <div class="modal-content">
+    <h3>Create Custom Food</h3>
+    <div class="modal-subtitle">Per one serving</div>
+    <div class="form-group"><label>Name *</label><input type="text" class="form-input" id="customFoodName"></div>
+    <div class="form-group"><label>Brand</label><input type="text" class="form-input" id="customFoodBrand"></div>
+    <div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+      <div class="form-group"><label>Serving Size</label><input type="number" class="form-input" id="customFoodServingSize" value="100"></div>
+      <div class="form-group"><label>Unit</label><input type="text" class="form-input" id="customFoodServingUnit" value="g"></div>
+    </div>
+    <div class="nutrition-facts-form">
+      <div class="section-label">Nutrition Facts</div>
+      <div class="nf-row"><span class="nf-label bold">Calories *</span><input type="number" id="customFoodCal" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label bold">Total Fat (g)</span><input type="number" id="customFoodTotalFat" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Saturated Fat (g)</span><input type="number" id="customFoodSaturatedFat" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Trans Fat (g)</span><input type="number" id="customFoodTransFat" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Polyunsaturated (g)</span><input type="number" id="customFoodPolyFat" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Monounsaturated (g)</span><input type="number" id="customFoodMonoFat" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label bold">Cholesterol (mg)</span><input type="number" id="customFoodCholesterol" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label bold">Sodium (mg)</span><input type="number" id="customFoodSodium" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label bold">Total Carbs (g)</span><input type="number" id="customFoodTotalCarbs" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Dietary Fiber (g)</span><input type="number" id="customFoodDietaryFibers" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Sugars (g)</span><input type="number" id="customFoodSugars" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Added Sugars (g)</span><input type="number" id="customFoodAddedSugars" placeholder="0"></div>
+      <div class="nf-row indent"><span class="nf-label">Sugar Alcohols (g)</span><input type="number" id="customFoodSugarAlcohols" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label bold">Protein (g)</span><input type="number" id="customFoodPro" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Vitamin D (%)</span><input type="number" id="customFoodVitD" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Calcium (%)</span><input type="number" id="customFoodCalcium" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Iron (%)</span><input type="number" id="customFoodIron" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Potassium (mg)</span><input type="number" id="customFoodPotassium" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Vitamin A (%)</span><input type="number" id="customFoodVitA" placeholder="0"></div>
+      <div class="nf-row"><span class="nf-label">Vitamin C (%)</span><input type="number" id="customFoodVitC" placeholder="0"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelCustomFood">Cancel</button>
+      <button class="btn-primary" id="btnSaveCustomFood">Save Food</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="myFoodsModal">
+  <div class="modal-content">
+    <h3>My Saved Foods</h3>
+    <div class="modal-subtitle">Your custom entries</div>
+    <div class="my-foods-list" id="myFoodsList"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCloseMyFoods" style="margin:0 auto;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Roadmap Item Modal (Add/Edit Phase or Training Plan) -->
+<div class="modal" id="roadmapItemModal">
+  <div class="modal-content">
+    <h3 id="roadmapModalTitle">Add Phase</h3>
+    <div class="modal-subtitle">Define your phase or training plan</div>
+    <div class="form-group"><label>Name *</label><input type="text" class="form-input" id="roadmapItemName" placeholder="e.g. Phase 1: Foundation"></div>
+    <div class="form-group"><label>Duration</label><input type="text" class="form-input" id="roadmapItemDuration" placeholder="e.g. 4 Months"></div>
+    <div class="form-group"><label>Description</label><textarea class="form-input" id="roadmapItemDesc" placeholder="Brief description of this phase/plan..." rows="2"></textarea></div>
+    <input type="hidden" id="roadmapItemId">
+    <input type="hidden" id="roadmapItemType">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelRoadmapItem">Cancel</button>
+      <button class="btn-primary" id="btnSaveRoadmapItem">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Training Plan Entry Modal (individual workouts within a phase/plan) -->
+<div class="modal" id="trainingPlanModal">
+  <div class="modal-content">
+    <h3 id="trainingPlanModalTitle">Add Workout</h3>
+    <div class="modal-subtitle">Add a workout entry to this phase/plan</div>
+    <div class="form-group"><label>Day</label>
+      <select class="form-select" id="tpDay">
+        <option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option><option>Sat</option><option>Sun</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Type</label><input type="text" class="form-input" id="tpType" placeholder="e.g. Strength A, Run, Swim"></div>
+    <div class="form-group"><label>Description</label><textarea class="form-input" id="tpDesc" placeholder="Exercise details..." rows="3"></textarea></div>
+    <input type="hidden" id="tpRoadmapId">
+    <input type="hidden" id="tpEntryId">
+    <div class="modal-actions">
+      <button class="btn-secondary" id="btnCancelTP">Cancel</button>
+      <button class="btn-primary" id="btnSaveTP">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./main.js"></script>
+</body>
+</html>

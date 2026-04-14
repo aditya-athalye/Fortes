@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Vira</title>
+  <meta name="description" content="VIRA — Personal Ironman Training Companion. Track nutrition, workouts, sleep, and more.">
+  <title>Vira — Ironman Training</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Barlow:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -12,11 +14,14 @@
   <!-- Top App Bar -->
   <header class="app-header">
     <div class="header-tag" style="display:flex; align-items:center;">
-      <img src="/logo.png" style="height: 20px; width: 20px; margin-right: 8px; border-radius: 4px;" alt="Vira Logo">
+      <img src="/logo.svg" style="height: 20px; width: 20px; margin-right: 8px;" alt="Vira Logo">
       VIRA
     </div>
     <div class="current-phase" id="headerPhaseDisplay">Phase 1: Foundation</div>
   </header>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <main class="app-content">
 
@@ -24,6 +29,12 @@
     <section id="view-dashboard" class="app-view active">
       <h2 class="view-title">Today's Overview</h2>
       <div id="dateDisplay" class="date-display"></div>
+
+      <!-- Notifications Link -->
+      <div class="notification-link" id="btnOpenNotifications">
+        <div class="notif-icon">🔔</div>
+        Notification Settings
+      </div>
 
       <!-- Macros Summary -->
       <div class="card">
@@ -50,10 +61,16 @@
 
       <!-- Water Tracker -->
       <div class="card">
-        <h3>Water Intake (250ml glasses)</h3>
+        <div class="water-header-row">
+          <h3 style="border:none;margin:0;padding:0;">Water Intake (250ml glasses)</h3>
+          <button class="water-reset-btn" id="btnResetWater" title="Reset water">🗑</button>
+        </div>
         <div class="water-tracker">
           <button id="btnRemoveWater" class="btn-icon">-</button>
-          <div class="water-count" id="waterCount">0</div>
+          <div>
+            <div class="water-count" id="waterCount">0</div>
+            <div class="water-liters" id="waterLiters">(0.00 L)</div>
+          </div>
           <button id="btnAddWater" class="btn-icon">+</button>
         </div>
       </div>
@@ -62,7 +79,13 @@
       <div class="card">
         <h3>Today's Prescribed Workout</h3>
         <div id="todayWorkoutCard" class="workout-info">Loading...</div>
-        <button id="btnCompleteWorkout" class="btn-primary mt-1">Mark Completed</button>
+        <div class="workout-complete-row" id="workoutCompleteRow">
+          <button id="btnCompleteWorkout" class="btn-primary mt-1">Mark Completed</button>
+        </div>
+        <!-- Workout Date Selector (hidden by default, shown when marking) -->
+        <div class="workout-date-row" id="workoutDateRow" style="display:none; margin-top:12px;">
+          <label class="logging-for-label">Logging for: <input type="date" id="workoutLogDate" class="inline-date-input"></label>
+        </div>
       </div>
     </section>
 
@@ -76,13 +99,14 @@
         <button class="btn-icon" id="btnFoodDatePrev" style="font-size:14px;">◀</button>
         <button class="btn-icon" id="btnFoodDateNext" style="font-size:14px;">▶</button>
       </div>
+      <div class="logging-for-label" id="foodLoggingForLabel" style="margin-bottom:12px;"></div>
 
       <!-- Food Database Search -->
       <div class="card">
         <h3>Add Food</h3>
-        <div class="search-box">
+        <div class="search-box" id="searchBox">
           <input type="text" id="foodSearch" placeholder="Search 900+ foods...">
-          <button id="btnSearch" class="btn-primary">Search</button>
+          <button id="btnSearch" class="btn-search">Search</button>
         </div>
         <!-- Recent Foods -->
         <div id="recentFoodsList" class="recent-foods-list" style="margin-bottom:8px;"></div>
@@ -101,7 +125,7 @@
       </div>
 
       <!-- Samsung-Style Macro History (All Time, Unlimited) -->
-      <div class="card mt-1 samsung-history-card">
+      <div class="card mt-1 samsung-history-card" id="nutritionHistoryCard">
         <h3>Nutrition History</h3>
         <div class="samsung-date-strip" id="historyDateStrip">
           <button class="btn-icon strip-nav" id="historyStripPrev" style="font-size:12px;">◀</button>
@@ -115,9 +139,9 @@
           <div class="samsung-detail-date" id="historyDetailDate">Select a day</div>
           <div class="samsung-detail-macros" id="historyDetailMacros">
             <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent)"></div><span class="sdm-label">Calories</span><span class="sdm-val" id="histDetailCal">—</span></div>
-            <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent2)"></div><span class="sdm-label">Protein</span><span class="sdm-val" id="histDetailPro">—</span></div>
-            <div class="sdm-item"><div class="sdm-dot" style="background:#e8ff00"></div><span class="sdm-label">Carbs</span><span class="sdm-val" id="histDetailCarb">—</span></div>
-            <div class="sdm-item"><div class="sdm-dot" style="background:#ff8c00"></div><span class="sdm-label">Fats</span><span class="sdm-val" id="histDetailFat">—</span></div>
+            <div class="sdm-item"><div class="sdm-dot" style="background:var(--info)"></div><span class="sdm-label">Protein</span><span class="sdm-val" id="histDetailPro">—</span></div>
+            <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent)"></div><span class="sdm-label">Carbs</span><span class="sdm-val" id="histDetailCarb">—</span></div>
+            <div class="sdm-item"><div class="sdm-dot" style="background:#d4915c"></div><span class="sdm-label">Fats</span><span class="sdm-val" id="histDetailFat">—</span></div>
           </div>
         </div>
         <div class="samsung-week-summary" id="historyWeekSummary">
@@ -128,7 +152,7 @@
       </div>
 
       <!-- Samsung-Style Water History (All Time, Unlimited) -->
-      <div class="card mt-1 samsung-history-card">
+      <div class="card mt-1 samsung-history-card" id="waterHistoryCard">
         <h3>💧 Water History</h3>
         <div class="samsung-date-strip">
           <button class="btn-icon strip-nav" id="waterStripPrev" style="font-size:12px;">◀</button>
@@ -141,13 +165,13 @@
         <div class="samsung-day-detail">
           <div class="samsung-detail-date" id="waterDetailDate">Today</div>
           <div class="samsung-detail-macros">
-            <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent2)"></div><span class="sdm-label">Glasses (250ml)</span><span class="sdm-val" id="waterDetailGlasses">—</span></div>
+            <div class="sdm-item"><div class="sdm-dot" style="background:var(--water-color)"></div><span class="sdm-label">Intake</span><span class="sdm-val" id="waterDetailGlasses">—</span></div>
           </div>
         </div>
         <div class="samsung-week-summary">
           <span class="sws-label">Daily Avg</span>
           <span class="sws-value" id="waterWeekAvg">—</span>
-          <span class="sws-unit">glasses/day</span>
+          <span class="sws-unit">L/day</span>
         </div>
       </div>
     </section>
@@ -269,7 +293,7 @@
               <div class="target-item">Full Ironman registered</div>
             </div>
           </div>
-          <div class="phase-card" style="border-color: rgba(232,255,0,0.3);">
+          <div class="phase-card" style="border-color: rgba(201,168,76,0.3);">
             <div class="phase-num">5</div>
             <div class="phase-title">Full Ironman</div>
             <div class="phase-duration">Months 25–30 · Apr 2028 → Oct 2028</div>
@@ -413,17 +437,17 @@
       <h3>India-Based Race Options</h3>
       <div class="tips-grid">
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5" width="28" height="28"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8s-8-4-10-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.5" width="28" height="28"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8s-8-4-10-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
           <div class="tip-title">Ironman 70.3 Goa</div>
           <div class="tip-body">Typically held in November. India's most established half-ironman. Open water swim in the Arabian Sea, beautiful coastal cycling, flat run course. ~₹18,000–22,000 registration.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8c00" stroke-width="1.5" width="28" height="28"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0110 10"/><path d="M12 12l4-4"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#d4915c" stroke-width="1.5" width="28" height="28"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0110 10"/><path d="M12 12l4-4"/></svg></div>
           <div class="tip-title">Tata Mumbai Triathlon</div>
           <div class="tip-body">Sprint and Olympic distance. Well-organized, beginner-friendly, great for first triathlon experience. January timing aligns with Phase 2 end.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#cc44ff" stroke-width="1.5" width="28" height="28"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sleep-color)" stroke-width="1.5" width="28" height="28"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
           <div class="tip-title">Triathlon Federation of India</div>
           <div class="tip-body">Hosts national-level triathlons at lower cost. Check TFI website for calendar. Less glamour, more community.</div>
         </div>
@@ -448,22 +472,22 @@
 
       <div class="tips-grid">
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5" width="28" height="28"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.5" width="28" height="28"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
           <div class="tip-title">Get Blood Work Done</div>
           <div class="tip-body">Once now, once every 6 months. Test: CBC, Serum Ferritin, Vitamin D, B12, Testosterone, TSH, HbA1c. Cost: ₹1,500–2,500. Many vegetarian Indian athletes train on deficiencies they don't know they have. Blood work is the GPS of your physiology.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5" width="28" height="28"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.5" width="28" height="28"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg></div>
           <div class="tip-title">Hydration Protocol</div>
           <div class="tip-body">3–3.5L water on training days. Add pinch of Himalayan salt + lemon + jaggery to 500ml morning water. Urine should be pale yellow. Dehydration of 2% body weight = 10–15% performance drop.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#cc44ff" stroke-width="1.5" width="28" height="28"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sleep-color)" stroke-width="1.5" width="28" height="28"><path d="M17 18a5 5 0 00-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="16 5 12 9 8 5"/></svg></div>
           <div class="tip-title">Optimize Late Sleep</div>
           <div class="tip-body">You can't sleep before 12–1 AM. But you can optimize: dark room, cool temp, no bright screens 15 min before bed, 4-7-8 breathing. Even 30 min extra sleep per night compounds dramatically.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00ff80" stroke-width="1.5" width="28" height="28"><path d="M18 20V6a2 2 0 00-2-2H8a2 2 0 00-2 2v14"/><path d="M2 20h20"/><path d="M14 12h.01"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5" width="28" height="28"><path d="M18 20V6a2 2 0 00-2-2H8a2 2 0 00-2 2v14"/><path d="M2 20h20"/><path d="M14 12h.01"/></svg></div>
           <div class="tip-title">Mobility is Training</div>
           <div class="tip-body">10–15 min of hip flexor, hamstring, and thoracic mobility DAILY prevents 80% of running injuries. A tight hip flexor limits stride length, increases ground contact time, and causes lower back pain at km 35.</div>
         </div>
@@ -473,12 +497,12 @@
           <div class="tip-body">Log your workouts — date, type, duration, effort (1–5), and how you felt. After 12 months you'll have 500+ data points. Strava is free. Data beats intuition for athlete development.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5" width="28" height="28"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8s-8-4-10-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.5" width="28" height="28"><path d="M2 12c2-4 6-8 10-8s8 4 10 8c-2 4-6 8-10 8s-8-4-10-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
           <div class="tip-title">Swimming is Your Biggest Limiter</div>
           <div class="tip-body">Get a coach for even 4–6 sessions in Year 1 — technique correction from a professional is worth 6 months of self-practice. The 3.8km open-water swim with 2,000 people is disorienting.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8c00" stroke-width="1.5" width="28" height="28"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0110 10"/><path d="M12 12l4-4"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#d4915c" stroke-width="1.5" width="28" height="28"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0110 10"/><path d="M12 12l4-4"/></svg></div>
           <div class="tip-title">Cycling Access Strategy</div>
           <div class="tip-body">Phase 1: stationary gym bike. Phase 2: rent a road bike for weekend long rides. Phase 3: buy used road bike (OLX ₹8,000–20,000). Ask local cycling clubs.</div>
         </div>
@@ -488,27 +512,27 @@
           <div class="tip-body">An Ironman is 40% physical, 60% mental. Extend a run when you want to stop. Swim 2 more laps. Stay in discomfort for 30 more seconds. Read "Can't Hurt Me" by David Goggins.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="1.5" width="28" height="28"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sleep-color)" stroke-width="1.5" width="28" height="28"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
           <div class="tip-title">Keep Lifting Heavy — Don't Stop</div>
           <div class="tip-body">2× weekly strength training improves running economy by 4–8% and reduces injury risk significantly. Never fully drop the gym. Maintain squat and deadlift strength through Phase 5. Heavy lifting is your competitive advantage.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00ff80" stroke-width="1.5" width="28" height="28"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5" width="28" height="28"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
           <div class="tip-title">Register Your First Race (Month 4)</div>
           <div class="tip-body">By Month 4, register for a Sprint Triathlon happening in Month 7–8. Pay the money, set the date. Having a public race date changes how you respond to your alarm at 5 AM.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#ff8c00" stroke-width="1.5" width="28" height="28"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#d4915c" stroke-width="1.5" width="28" height="28"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
           <div class="tip-title">Sunday Meal Prep Is the Foundation</div>
           <div class="tip-body">45 min on Sunday: boil 10 eggs, cook a large pot of dal, prep chana portions. 5 days of snacks and protein bases sorted. Remove the decision = you always eat right.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="1.5" width="28" height="28"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.5" width="28" height="28"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
           <div class="tip-title">Apps Worth Using</div>
           <div class="tip-body">Strava (free — track every run/ride). Cronometer (free — nutrition tracking). Garmin Connect or Apple Health (HRV and sleep). Effortless Swimming (swim drills). Audible (podcasts during long Zone 2 runs).</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent3)" stroke-width="1.5" width="28" height="28"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sleep-color)" stroke-width="1.5" width="28" height="28"><path d="M14 14.76V3.5a2.5 2.5 0 00-5 0v11.26a4.5 4.5 0 105 0z"/></svg></div>
           <div class="tip-title">Training in Indian Heat</div>
           <div class="tip-body">5:30 AM dawn training is ideal for Indian climate. On hot days: reduce intensity, double electrolytes, carry extra water. Heat acclimatization is actually a training stimulus — Indian athletes have natural advantages in warm-weather races.</div>
         </div>
@@ -518,12 +542,12 @@
           <div class="tip-body">Non-negotiable spending: pool membership (₹500–1500/month), creatine (₹40/month), D3+K2 (₹130/month), B12 (₹100/month). Total mandatory supplement budget: ~₹300/month. Don't cheap out on running shoes.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#00ff80" stroke-width="1.5" width="28" height="28"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="1.5" width="28" height="28"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
           <div class="tip-title">Find Your Training Partner</div>
           <div class="tip-body">One training partner who runs with you on Saturdays doubles your consistency. Look for running clubs in your city (most are free). The early morning 5 AM crowd is universally welcoming.</div>
         </div>
         <div class="tip-card">
-          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#cc44ff" stroke-width="1.5" width="28" height="28"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
+          <div class="tip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--sleep-color)" stroke-width="1.5" width="28" height="28"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div>
           <div class="tip-title">Learn Race-Smart Early</div>
           <div class="tip-body">Read "The Triathlete's Training Bible" by Joe Friel. Listen to "IronWomen" and "Triathlon Taren" podcasts. Follow Lionel Sanders, Sam Long on Instagram. Knowledge compounds just like fitness does.</div>
         </div>
@@ -534,14 +558,98 @@
       </div>
     </section>
 
-    <!-- ═══════════════ ANALYTICS VIEW ═══════════════ -->
+    <!-- ═══════════════ SLEEP VIEW ═══════════════ -->
+    <section id="view-sleep" class="app-view">
+      <h2 class="view-title">Sleep Tracker</h2>
+
+      <!-- Log Sleep -->
+      <div class="card">
+        <h3>Log Sleep</h3>
+        <!-- Date selector for sleep -->
+        <div class="logging-for-row" style="margin-bottom:16px;">
+          <label class="logging-for-label">Logging for: <input type="date" id="sleepLogDate" class="inline-date-input"></label>
+        </div>
+        <div class="sleep-form">
+          <div class="sleep-time-row">
+            <div class="form-group">
+              <label>Bedtime</label>
+              <input type="time" id="sleepBedtime" value="23:00" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Wake Time</label>
+              <input type="time" id="sleepWakeTime" value="06:00" class="form-input">
+            </div>
+          </div>
+          <div class="sleep-duration-display" id="sleepDurationDisplay">7 hr 0 min</div>
+          <div class="form-group">
+            <label style="text-align:center">Quality Rating</label>
+            <div class="sleep-quality-stars" id="sleepQualityStars">
+              <span class="star" data-val="1">★</span>
+              <span class="star" data-val="2">★</span>
+              <span class="star" data-val="3">★</span>
+              <span class="star" data-val="4">★</span>
+              <span class="star" data-val="5">★</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Notes (optional)</label>
+            <input type="text" id="sleepNotes" placeholder="e.g. Slept well, Restless..." class="form-input">
+          </div>
+          <button id="btnLogSleep" class="btn-primary">Log Sleep</button>
+        </div>
+      </div>
+
+      <!-- Sleep History Chart -->
+      <div class="card samsung-history-card" id="sleepHistoryCard">
+        <h3>Sleep History (Last 7 Days)</h3>
+        <div class="samsung-chart-wrap">
+          <canvas id="sleepHistoryChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Sleep Stats -->
+      <div class="card">
+        <h3>Sleep Stats</h3>
+        <div class="sleep-stats-grid">
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="sleepAvgDuration">—</div>
+            <div class="sleep-stat-lbl">Avg Duration</div>
+          </div>
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="sleepAvgBedtime">—</div>
+            <div class="sleep-stat-lbl">Avg Bedtime</div>
+          </div>
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="sleepAvgWakeTime">—</div>
+            <div class="sleep-stat-lbl">Avg Wake Time</div>
+          </div>
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="sleepBestNight">—</div>
+            <div class="sleep-stat-lbl">Best Night</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep Log History (deletable entries) -->
+      <div class="card">
+        <h3>Sleep Log History</h3>
+        <div id="sleepLogHistory" class="sleep-log-history">
+          <div class="empty-state">
+            <div class="empty-icon">🌙</div>
+            <div class="empty-text">No sleep logged yet. Add your first entry above.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════ ANALYTICS / DATA VIEW ═══════════════ -->
     <section id="view-analytics" class="app-view">
       <h2 class="view-title">Lifetime Analytics</h2>
 
-      <!-- Lifetime Stats -->
+      <!-- Lifetime Stats — no Days Missed -->
       <div class="card">
         <h3>Your Journey</h3>
-        <div class="lifetime-stats">
+        <div class="lifetime-stats three-items">
           <div class="life-stat">
             <span class="ls-num" id="statDaysSinceInstall">0</span>
             <span class="ls-lbl">Days Since Start</span>
@@ -550,11 +658,7 @@
             <span class="ls-num" id="statDaysLogged">0</span>
             <span class="ls-lbl">Days Logged</span>
           </div>
-          <div class="life-stat missed">
-            <span class="ls-num" id="statDaysMissed">0</span>
-            <span class="ls-lbl">Days Missed</span>
-          </div>
-          <div class="life-stat streak">
+          <div class="life-stat streak streak-full">
             <span class="ls-num" id="statCurrentStreak">0</span>
             <span class="ls-lbl">Current Streak</span>
           </div>
@@ -599,8 +703,26 @@
         <div class="heatmap-grid" id="heatmapGrid"></div>
       </div>
 
+      <!-- Workout Completion Chart -->
+      <div class="card samsung-history-card" id="workoutCompletionCard">
+        <h3>Workout Completion</h3>
+        <div class="samsung-chart-wrap">
+          <canvas id="workoutCompletionChart"></canvas>
+        </div>
+        <div class="chart-detail-stats" style="margin-top:12px;">
+          <div class="chart-detail-stat">
+            <div class="stat-val" id="workoutCompRate">—</div>
+            <div class="stat-lbl">Completion Rate</div>
+          </div>
+          <div class="chart-detail-stat">
+            <div class="stat-val" id="workoutStreakVal">—</div>
+            <div class="stat-lbl">Current Streak</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Samsung-Style Macro Charts -->
-      <div class="card">
+      <div class="card samsung-history-card" id="nutritionTrendCard">
         <h3>Nutrition Trend</h3>
         <div class="range-selector">
           <button class="range-btn active" data-range="7">7D</button>
@@ -611,46 +733,97 @@
         <canvas id="chartCalories"></canvas>
         <div class="daily-avg-row" id="avgRow">
           <div class="daily-avg-item"><div class="daily-avg-num" id="avgCals" style="color:var(--accent)">—</div><div class="daily-avg-lbl">Avg Kcal</div></div>
-          <div class="daily-avg-item"><div class="daily-avg-num" id="avgPro" style="color:var(--accent2)">—</div><div class="daily-avg-lbl">Avg Protein</div></div>
+          <div class="daily-avg-item"><div class="daily-avg-num" id="avgPro" style="color:var(--info)">—</div><div class="daily-avg-lbl">Avg Protein</div></div>
           <div class="daily-avg-item"><div class="daily-avg-num" id="avgCarbs" style="color:var(--accent)">—</div><div class="daily-avg-lbl">Avg Carbs</div></div>
-          <div class="daily-avg-item"><div class="daily-avg-num" id="avgFats" style="color:#ff8c00">—</div><div class="daily-avg-lbl">Avg Fats</div></div>
+          <div class="daily-avg-item"><div class="daily-avg-num" id="avgFats" style="color:#d4915c">—</div><div class="daily-avg-lbl">Avg Fats</div></div>
         </div>
       </div>
 
-      <div class="card mt-1">
+      <div class="card mt-1 samsung-history-card" id="macroBreakdownCard">
         <h3>Macros Breakdown</h3>
         <canvas id="chartMacros"></canvas>
+      </div>
+
+      <!-- SLEEP OVERVIEW on DATA tab -->
+      <div class="card mt-1" id="sleepOverviewCard">
+        <h3>🌙 Sleep Overview</h3>
+        <div class="sleep-stats-grid" style="margin-bottom:16px;">
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="dataSleepAvgDuration">—</div>
+            <div class="sleep-stat-lbl">Avg Duration (7d)</div>
+          </div>
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="dataSleepAvgBedtime">—</div>
+            <div class="sleep-stat-lbl">Avg Bedtime</div>
+          </div>
+          <div class="sleep-stat-card">
+            <div class="sleep-stat-val" id="dataSleepAvgWakeTime">—</div>
+            <div class="sleep-stat-lbl">Avg Wake Time</div>
+          </div>
+        </div>
+        <div class="samsung-chart-wrap">
+          <canvas id="dataSleepChart"></canvas>
+        </div>
+        <button class="btn-link-action" id="btnViewFullSleep">View Full Sleep Data →</button>
+      </div>
+
+      <!-- Export / Import Data -->
+      <div class="card mt-1">
+        <h3>📦 Data Management</h3>
+        <p style="color:var(--text-secondary); font-size:13px; margin-bottom:16px;">Export your data as a JSON backup or import a previous backup to restore.</p>
+        <div style="display:flex; gap:12px;">
+          <button id="btnExportData" class="btn-primary" style="flex:1;">Export Data</button>
+          <button id="btnImportData" class="btn-secondary" style="flex:1;">Import Data</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;">
       </div>
     </section>
   </main>
 
-  <!-- Bottom Navigation (7 items with SVG icons) -->
+  <!-- Full-screen chart detail overlay -->
+  <div class="chart-detail-view" id="chartDetailView">
+    <div class="chart-detail-header">
+      <button class="chart-detail-back" id="chartDetailBack">←</button>
+      <div class="chart-detail-title" id="chartDetailTitle">Chart Detail</div>
+    </div>
+    <div class="chart-detail-range" id="chartDetailRange"></div>
+    <div class="chart-detail-canvas">
+      <canvas id="chartDetailCanvas"></canvas>
+    </div>
+    <div class="chart-detail-stats" id="chartDetailStats"></div>
+  </div>
+
+  <!-- Bottom Navigation: HOME | FOOD | TRAIN | PLAN | RACE | COACH | SLEEP | DATA -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-target="view-dashboard">
+    <button class="nav-item active" data-target="view-dashboard" id="navHome">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
       <span class="label">Home</span>
     </button>
-    <button class="nav-item" data-target="view-nutrition">
+    <button class="nav-item" data-target="view-nutrition" id="navFood">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></span>
       <span class="label">Food</span>
     </button>
-    <button class="nav-item" data-target="view-workouts">
+    <button class="nav-item" data-target="view-workouts" id="navTrain">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4v16"/><path d="M17 4v16"/><path d="M19 8h2"/><path d="M19 16h2"/><path d="M5 8H3"/><path d="M5 16H3"/><path d="M7 4v16"/><path d="M11 4v16"/><path d="M5 8v8"/><path d="M19 8v8"/><line x1="7" y1="12" x2="17" y2="12"/></svg></span>
       <span class="label">Train</span>
     </button>
-    <button class="nav-item" data-target="view-plan">
+    <button class="nav-item" data-target="view-plan" id="navPlan">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></span>
       <span class="label">Plan</span>
     </button>
-    <button class="nav-item" data-target="view-races">
+    <button class="nav-item" data-target="view-races" id="navRace">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>
       <span class="label">Race</span>
     </button>
-    <button class="nav-item" data-target="view-coach">
+    <button class="nav-item" data-target="view-coach" id="navCoach">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span>
       <span class="label">Coach</span>
     </button>
-    <button class="nav-item" data-target="view-analytics">
+    <button class="nav-item" data-target="view-sleep" id="navSleep">
+      <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span>
+      <span class="label">Sleep</span>
+    </button>
+    <button class="nav-item" data-target="view-analytics" id="navData">
       <span class="icon-svg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
       <span class="label">Data</span>
     </button>
@@ -683,10 +856,37 @@
     </div>
   </div>
 
-  <!-- Custom Food Modal -->
-  <div id="customFoodModal" class="modal">
+  <!-- Edit Food Log Modal -->
+  <div id="editFoodModal" class="modal">
     <div class="modal-content">
-      <h3 style="color:var(--accent)">Create Custom Food</h3>
+      <h3>Edit Food Log</h3>
+      <p class="modal-subtitle" id="editFoodName">Food name</p>
+      <div class="form-group">
+        <label>Servings</label>
+        <input type="number" id="editFoodServings" value="1" step="0.5" class="form-input">
+      </div>
+      <div class="form-group">
+        <label>Meal</label>
+        <select id="editFoodMealType" class="form-select">
+          <option value="Breakfast">Breakfast</option>
+          <option value="Lunch">Lunch</option>
+          <option value="Snack">Snack</option>
+          <option value="Dinner">Dinner</option>
+          <option value="Pre-Workout">Pre-Workout</option>
+          <option value="Post-Workout">Post-Workout</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCancelEditFood" class="btn-secondary">Cancel</button>
+        <button id="btnSaveEditFood" class="btn-primary">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Food Modal — Expanded Nutrition Facts -->
+  <div id="customFoodModal" class="modal">
+    <div class="modal-content" style="max-height:85vh; overflow-y:auto;">
+      <h3>Create Custom Food</h3>
       <p class="modal-subtitle">Add your own food to the database</p>
       <div class="form-group">
         <label>Food Name *</label>
@@ -706,35 +906,30 @@
           <input type="text" id="customFoodServingUnit" value="g" class="form-input">
         </div>
       </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-        <div class="form-group">
-          <label>Calories (kcal) *</label>
-          <input type="number" id="customFoodCal" placeholder="0" class="form-input">
-        </div>
-        <div class="form-group">
-          <label>Protein (g) *</label>
-          <input type="number" id="customFoodPro" placeholder="0" class="form-input">
-        </div>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-        <div class="form-group">
-          <label>Carbs (g)</label>
-          <input type="number" id="customFoodCarb" placeholder="0" class="form-input">
-        </div>
-        <div class="form-group">
-          <label>Fat (g)</label>
-          <input type="number" id="customFoodFat" placeholder="0" class="form-input">
-        </div>
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-        <div class="form-group">
-          <label>Fiber (g)</label>
-          <input type="number" id="customFoodFiber" placeholder="0" class="form-input">
-        </div>
-        <div class="form-group">
-          <label>Sugar (g)</label>
-          <input type="number" id="customFoodSugar" placeholder="0" class="form-input">
-        </div>
+
+      <!-- Nutrition Facts -->
+      <div class="nutrition-facts-form">
+        <div class="section-label">Nutrition Facts</div>
+        <div class="nf-row"><span class="nf-label bold">Calories</span><input type="number" id="customFoodCal" placeholder="Required"></div>
+        <div class="nf-row"><span class="nf-label bold">Total Fat (g)</span><input type="number" id="customFoodTotalFat" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Saturated Fat (g)</span><input type="number" id="customFoodSaturatedFat" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Trans Fat (g)</span><input type="number" id="customFoodTransFat" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Polyunsaturated Fat (g)</span><input type="number" id="customFoodPolyFat" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Monounsaturated Fat (g)</span><input type="number" id="customFoodMonoFat" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row"><span class="nf-label bold">Cholesterol (mg)</span><input type="number" id="customFoodCholesterol" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label bold">Sodium (mg)</span><input type="number" id="customFoodSodium" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label bold">Total Carbohydrates (g)</span><input type="number" id="customFoodTotalCarbs" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Dietary Fibers (g)</span><input type="number" id="customFoodDietaryFibers" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Sugars (g)</span><input type="number" id="customFoodSugars" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Added Sugars (g)</span><input type="number" id="customFoodAddedSugars" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row indent"><span class="nf-label">Sugar Alcohols (g)</span><input type="number" id="customFoodSugarAlcohols" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row"><span class="nf-label bold">Protein (g)</span><input type="number" id="customFoodPro" placeholder="Optional" step="0.1"></div>
+        <div class="nf-row"><span class="nf-label">Vitamin D (%)</span><input type="number" id="customFoodVitD" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label">Calcium (%)</span><input type="number" id="customFoodCalcium" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label">Iron (%)</span><input type="number" id="customFoodIron" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label">Potassium (mg)</span><input type="number" id="customFoodPotassium" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label">Vitamin A (%)</span><input type="number" id="customFoodVitA" placeholder="Optional" step="1"></div>
+        <div class="nf-row"><span class="nf-label">Vitamin C (%)</span><input type="number" id="customFoodVitC" placeholder="Optional" step="1"></div>
       </div>
       <div class="modal-actions">
         <button id="btnCancelCustomFood" class="btn-secondary">Cancel</button>
@@ -746,11 +941,87 @@
   <!-- My Foods Modal -->
   <div id="myFoodsModal" class="modal">
     <div class="modal-content" style="max-height:80vh; overflow-y:auto;">
-      <h3 style="color:var(--accent2)">My Custom Foods</h3>
+      <h3 style="color:var(--info)">My Custom Foods</h3>
       <p class="modal-subtitle">All your saved custom foods</p>
       <div id="myFoodsList" class="my-foods-list"></div>
       <div class="modal-actions" style="margin-top:16px;">
         <button id="btnCloseMyFoods" class="btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Settings Modal -->
+  <div id="notificationModal" class="modal">
+    <div class="modal-content" style="max-height:85vh; overflow-y:auto;">
+      <h3>Notification Settings</h3>
+      <p class="modal-subtitle">Configure your daily reminders</p>
+
+      <div class="notification-card">
+        <h4>🌅 Morning Workout</h4>
+        <div class="toggle-row">
+          <span style="font-size:13px; color:var(--text-secondary);">Enable</span>
+          <label class="toggle-switch"><input type="checkbox" id="notifMorningEnabled" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="notifMorningTime" value="05:00" class="form-input">
+        </div>
+      </div>
+
+      <div class="notification-card">
+        <h4>💧 Water Reminders</h4>
+        <div class="toggle-row">
+          <span style="font-size:13px; color:var(--text-secondary);">Enable</span>
+          <label class="toggle-switch"><input type="checkbox" id="notifWaterEnabled" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" id="notifWaterStart" value="07:00" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Stop Time</label>
+            <input type="time" id="notifWaterStop" value="23:00" class="form-input">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Interval</label>
+          <select id="notifWaterInterval" class="form-select">
+            <option value="1">Every 1 hour</option>
+            <option value="2">Every 2 hours</option>
+            <option value="3" selected>Every 3 hours</option>
+            <option value="4">Every 4 hours</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="notification-card">
+        <h4>🌙 Night Workout Preview</h4>
+        <div class="toggle-row">
+          <span style="font-size:13px; color:var(--text-secondary);">Enable</span>
+          <label class="toggle-switch"><input type="checkbox" id="notifNightEnabled" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="notifNightTime" value="21:00" class="form-input">
+        </div>
+      </div>
+
+      <div class="notification-card">
+        <h4>😴 Wind-down Reminder</h4>
+        <div class="toggle-row">
+          <span style="font-size:13px; color:var(--text-secondary);">Enable</span>
+          <label class="toggle-switch"><input type="checkbox" id="notifWinddownEnabled"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="form-group">
+          <label>Time</label>
+          <input type="time" id="notifWinddownTime" value="22:30" class="form-input">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btnCancelNotifications" class="btn-secondary">Cancel</button>
+        <button id="btnSaveNotifications" class="btn-primary">Save Settings</button>
       </div>
     </div>
   </div>

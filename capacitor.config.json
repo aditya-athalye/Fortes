@@ -1,0 +1,14 @@
+{
+  "appId": "com.adity.ironman",
+  "appName": "Vira",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#c9a84c"
+    }
+  }
+}
