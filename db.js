@@ -21,7 +21,7 @@ import Dexie from 'dexie';
 export const db = new Dexie('ViraApp');
 
 // DB_SCHEMA_VERSION tracks the current schema for migration checks
-export const DB_SCHEMA_VERSION = 5;
+export const DB_SCHEMA_VERSION = 7;
 
 db.version(2).stores({
   // Logging user's daily consumed foods
@@ -79,6 +79,48 @@ db.version(5).stores({
   notificationSettings: 'key, enabled, time, interval, startTime, stopTime'
 });
 
+// Version 6: V4.3 — sleepLogs gets type+id for nap support
+db.version(6).stores({
+  foodLogs: '++id, date, mealType, foodId, name, calories, protein, carbs, fat, servingSize, servings, totalFat, saturatedFat, transFat, polyunsaturatedFat, monounsaturatedFat, cholesterol_mg, sodium_mg, totalCarbohydrates, dietaryFibers, sugars, addedSugars, sugarAlcohols, vitaminD_pct, calcium_pct, iron_pct, potassiumMg, vitaminA_pct, vitaminC_pct',
+  customFoods: '++id, name, brand, servingSize, servingUnit, calories, protein, carbs, fat, fiber, sugar, category, totalFat, saturatedFat, transFat, polyunsaturatedFat, monounsaturatedFat, cholesterol_mg, sodium_mg, totalCarbohydrates, dietaryFibers, sugars, addedSugars, sugarAlcohols, vitaminD_pct, calcium_pct, iron_pct, potassiumMg, vitaminA_pct, vitaminC_pct',
+  waterLogs: 'date, glasses',
+  workoutLogs: 'date, phaseId, weekId, dayId, isCompleted, comments, rpe',
+  metricsLogs: 'date, weightRecord, sleepHours',
+  appMeta: 'key, value',
+  recentFoods: '++id, foodKey, name, lastUsed, useCount',
+  sleepLogs: '++id, date, type, bedtime, wakeTime, durationMinutes, quality, notes',
+  notificationSettings: 'key, enabled, time, interval, startTime, stopTime'
+}).upgrade(tx => {
+  // Migrate existing sleepLogs: they used date as primary key, now uses auto-increment id
+  // Add type:'sleep' to all existing entries
+  return tx.table('sleepLogs').toCollection().modify(entry => {
+    if (!entry.type) entry.type = 'sleep';
+  });
+});
+
+// Version 7: V5.0 — custom roadmap, custom daily schedules
+db.version(7).stores({
+  foodLogs: '++id, date, mealType, foodId, name, calories, protein, carbs, fat, servingSize, servings, totalFat, saturatedFat, transFat, polyunsaturatedFat, monounsaturatedFat, cholesterol_mg, sodium_mg, totalCarbohydrates, dietaryFibers, sugars, addedSugars, sugarAlcohols, vitaminD_pct, calcium_pct, iron_pct, potassiumMg, vitaminA_pct, vitaminC_pct',
+  customFoods: '++id, name, brand, servingSize, servingUnit, calories, protein, carbs, fat, fiber, sugar, category, totalFat, saturatedFat, transFat, polyunsaturatedFat, monounsaturatedFat, cholesterol_mg, sodium_mg, totalCarbohydrates, dietaryFibers, sugars, addedSugars, sugarAlcohols, vitaminD_pct, calcium_pct, iron_pct, potassiumMg, vitaminA_pct, vitaminC_pct',
+  waterLogs: 'date, glasses',
+  workoutLogs: 'date, phaseId, weekId, dayId, isCompleted, comments, rpe',
+  metricsLogs: 'date, weightRecord, sleepHours',
+  appMeta: 'key, value',
+  recentFoods: '++id, foodKey, name, lastUsed, useCount',
+  sleepLogs: '++id, date, type, bedtime, wakeTime, durationMinutes, quality, notes',
+  notificationSettings: 'key, enabled, time, interval, startTime, stopTime',
+  // Custom roadmap: each entry is a phase or standalone plan
+  // { id, order, name, duration, description, type:'phase'|'plan' }
+  customRoadmap: '++id, order, name, type',
+  // Custom training plans within a roadmap item
+  // { id, roadmapId, day, type, desc, order }
+  customTrainingPlans: '++id, roadmapId, day, order',
+  // Custom daily schedules (routines)
+  // { id, roadmapId, name, isDefault, entries: [{time, activity}] }
+  // if roadmapId is null, it's a global/standalone routine
+  customSchedules: '++id, roadmapId, name, date'
+});
+
 // Ensure install date is set on first ever launch
 export async function ensureInstallDate() {
   const existing = await db.appMeta.get('installDate');
@@ -105,7 +147,7 @@ export async function restoreCheck() {
 
     // Count records across all stores
     const counts = {};
-    const storeNames = ['foodLogs', 'customFoods', 'waterLogs', 'workoutLogs', 'metricsLogs', 'appMeta', 'recentFoods', 'sleepLogs', 'notificationSettings'];
+    const storeNames = ['foodLogs', 'customFoods', 'waterLogs', 'workoutLogs', 'metricsLogs', 'appMeta', 'recentFoods', 'sleepLogs', 'notificationSettings', 'customRoadmap', 'customTrainingPlans', 'customSchedules'];
     let total = 0;
     for (const name of storeNames) {
       try {
@@ -142,6 +184,9 @@ export async function exportAllData() {
     recentFoods: await db.recentFoods.toArray(),
     sleepLogs: await db.sleepLogs.toArray(),
     notificationSettings: await db.notificationSettings.toArray(),
+    customRoadmap: await db.customRoadmap.toArray(),
+    customTrainingPlans: await db.customTrainingPlans.toArray(),
+    customSchedules: await db.customSchedules.toArray(),
   };
   return data;
 }
@@ -163,6 +208,9 @@ export async function importAllData(backup) {
   await db.recentFoods.clear();
   await db.sleepLogs.clear();
   await db.notificationSettings.clear();
+  await db.customRoadmap.clear();
+  await db.customTrainingPlans.clear();
+  await db.customSchedules.clear();
 
   // Restore each store
   if (backup.foodLogs?.length) await db.foodLogs.bulkAdd(backup.foodLogs.map(l => { delete l.id; return l; }));
@@ -173,6 +221,9 @@ export async function importAllData(backup) {
   if (backup.appMeta?.length) await db.appMeta.bulkPut(backup.appMeta);
   if (backup.recentFoods?.length) await db.recentFoods.bulkAdd(backup.recentFoods.map(r => { delete r.id; return r; }));
   if (backup.sleepLogs?.length) await db.sleepLogs.bulkPut(backup.sleepLogs);
+  if (backup.customRoadmap?.length) await db.customRoadmap.bulkAdd(backup.customRoadmap.map(r => { delete r.id; return r; }));
+  if (backup.customTrainingPlans?.length) await db.customTrainingPlans.bulkAdd(backup.customTrainingPlans.map(p => { delete p.id; return p; }));
+  if (backup.customSchedules?.length) await db.customSchedules.bulkAdd(backup.customSchedules.map(s => { delete s.id; return s; }));
   if (backup.notificationSettings?.length) await db.notificationSettings.bulkPut(backup.notificationSettings);
 
   const total = await Promise.all([
