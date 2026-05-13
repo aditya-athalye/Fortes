@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<title>Vira — Ironman Training</title>
+<title>Fortes — Ironman Training</title>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 </head>
@@ -16,7 +16,7 @@
 <header class="app-header">
   <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
     <div style="min-width:0;">
-      <div class="header-tag"><span class="vira-brand">VIRA</span> · <span id="dateDisplay">—</span></div>
+      <div class="header-tag"><span class="vira-brand">FORTES</span> · <span id="dateDisplay">—</span></div>
       <div class="current-phase" id="headerPhaseDisplay">Loading…</div>
     </div>
   </div>
@@ -369,12 +369,10 @@
 
   <div class="card">
     <h3>📊 CSV Logs</h3>
-    <p style="font-size:12px; color:var(--text-3); margin-bottom:14px; line-height:1.6;">Export all logs as CSV, or re-import a previous export.</p>
-    <div class="csv-btn-row">
-      <button class="btn-secondary" id="btnExportCSV">Export CSV</button>
-      <button class="btn-secondary" id="btnImportCSV">Import CSV</button>
+    <p style="font-size:12px; color:var(--text-3); margin-bottom:14px; line-height:1.6;">Export all logs as CSV.</p>
+    <div class="csv-btn-row" style="justify-content:center;">
+      <button class="btn-secondary" id="btnExportCSV" style="max-width:220px;">Export CSV</button>
     </div>
-    <input type="file" id="importCSVInput" accept=".csv" style="display:none;">
   </div>
 </section>
 

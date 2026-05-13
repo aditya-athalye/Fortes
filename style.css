@@ -447,12 +447,12 @@ body::before{
 
 /* ───────────── Samsung-Style History ───────────── */
 .samsung-history-card{cursor:pointer;}
-.samsung-date-strip{display:flex; align-items:center; gap:6px; margin-bottom:14px;}
-.strip-dates{display:flex; flex:1; gap:4px; justify-content:space-around;}
+.samsung-date-strip{display:flex; align-items:center; gap:6px; margin-bottom:14px; overflow:hidden;}
+.strip-dates{display:flex; flex:1; gap:2px; justify-content:space-around; overflow:hidden; min-width:0;}
 .strip-date-item{
   display:flex; flex-direction:column; align-items:center;
-  padding:8px 6px; cursor:pointer; border-radius:12px;
-  transition:all .25s ease; min-width:38px;
+  padding:8px 4px; cursor:pointer; border-radius:12px;
+  transition:all .25s ease; min-width:0; flex:1 1 0;
 }
 .strip-date-item .strip-day{
   font-family:'JetBrains Mono',monospace; font-size:9px;

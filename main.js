@@ -21,7 +21,8 @@ function showToast(message, duration = 2000) {
 }
 
 // ─── External Backup System ───
-const BACKUP_FILE = 'vira_backup.json';
+const BACKUP_FILE = 'fortes_backup.json';
+const LEGACY_BACKUP_FILE = 'vira_backup.json';
 
 async function backupAllData() {
     try {
@@ -32,9 +33,9 @@ async function backupAllData() {
             directory: Directory.Documents,
             encoding: Encoding.UTF8
         });
-        console.log('[Vira] Backup saved to Documents/' + BACKUP_FILE);
+        console.log('[Fortes] Backup saved to Documents/' + BACKUP_FILE);
     } catch (e) {
-        console.warn('[Vira] Backup failed:', e.message);
+        console.warn('[Fortes] Backup failed:', e.message);
     }
 }
 
@@ -43,23 +44,32 @@ async function restoreFromBackup() {
         const existingLogs = await db.foodLogs.count();
         const existingWater = await db.waterLogs.count();
         if (existingLogs > 0 || existingWater > 0) {
-            console.log('[Vira] DB has data, skipping restore');
+            console.log('[Fortes] DB has data, skipping restore');
             return false;
         }
 
-        const result = await Filesystem.readFile({
-            path: BACKUP_FILE,
-            directory: Directory.Documents,
-            encoding: Encoding.UTF8
-        });
+        let result;
+        try {
+            result = await Filesystem.readFile({
+                path: BACKUP_FILE,
+                directory: Directory.Documents,
+                encoding: Encoding.UTF8
+            });
+        } catch (_) {
+            result = await Filesystem.readFile({
+                path: LEGACY_BACKUP_FILE,
+                directory: Directory.Documents,
+                encoding: Encoding.UTF8
+            });
+        }
 
         const backup = JSON.parse(result.data);
-        console.log('[Vira] Restoring backup from', backup.timestamp);
+        console.log('[Fortes] Restoring backup from', backup.timestamp);
         await importAllData(backup);
-        console.log('[Vira] Restore complete!');
+        console.log('[Fortes] Restore complete!');
         return true;
     } catch (e) {
-        console.log('[Vira] No backup found or restore failed:', e.message);
+        console.log('[Fortes] No backup found or restore failed:', e.message);
         return false;
     }
 }
