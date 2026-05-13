@@ -100,45 +100,45 @@
     <div id="dailyFoodLog"></div>
   </div>
 
-  <div class="card samsung-history-card" id="nutritionHistoryCard">
+  <div class="card insight-history-card" id="nutritionHistoryCard">
     <h3>Nutrition History</h3>
-    <div class="samsung-date-strip">
+    <div class="insight-date-strip">
       <button class="strip-nav" id="historyStripPrev">◀</button>
       <div class="strip-dates" id="historyStripDates"></div>
       <button class="strip-nav" id="historyStripNext">▶</button>
     </div>
-    <div class="samsung-chart-wrap"><canvas id="historyChart"></canvas></div>
-    <div class="samsung-day-detail">
-      <div class="samsung-detail-date" id="historyDetailDate">Select a day</div>
-      <div class="samsung-detail-macros">
+    <div class="insight-chart-wrap"><canvas id="historyChart"></canvas></div>
+    <div class="insight-day-detail">
+      <div class="insight-detail-date" id="historyDetailDate">Select a day</div>
+      <div class="insight-detail-macros">
         <div class="sdm-item"><span class="sdm-dot" style="background:var(--lime);"></span><span class="sdm-label">Calories</span><span class="sdm-val" id="histDetailCal">—</span></div>
         <div class="sdm-item"><span class="sdm-dot" style="background:var(--blue);"></span><span class="sdm-label">Protein</span><span class="sdm-val" id="histDetailPro">—</span></div>
         <div class="sdm-item"><span class="sdm-dot" style="background:var(--teal);"></span><span class="sdm-label">Carbs</span><span class="sdm-val" id="histDetailCarb">—</span></div>
         <div class="sdm-item"><span class="sdm-dot" style="background:var(--orange);"></span><span class="sdm-label">Fats</span><span class="sdm-val" id="histDetailFat">—</span></div>
       </div>
     </div>
-    <div class="samsung-week-summary">
+    <div class="insight-week-summary">
       <span class="sws-label">Weekly Avg</span>
       <span class="sws-value" id="histWeekAvgCal">—</span>
       <span class="sws-unit">kcal/day</span>
     </div>
   </div>
 
-  <div class="card samsung-history-card" id="waterHistoryCard">
+  <div class="card insight-history-card" id="waterHistoryCard">
     <h3>💧 Water History</h3>
-    <div class="samsung-date-strip">
+    <div class="insight-date-strip">
       <button class="strip-nav" id="waterStripPrev">◀</button>
       <div class="strip-dates" id="waterStripDates"></div>
       <button class="strip-nav" id="waterStripNext">▶</button>
     </div>
-    <div class="samsung-chart-wrap"><canvas id="waterHistoryChart"></canvas></div>
-    <div class="samsung-day-detail">
-      <div class="samsung-detail-date" id="waterDetailDate">Today</div>
-      <div class="samsung-detail-macros">
+    <div class="insight-chart-wrap"><canvas id="waterHistoryChart"></canvas></div>
+    <div class="insight-day-detail">
+      <div class="insight-detail-date" id="waterDetailDate">Today</div>
+      <div class="insight-detail-macros">
         <div class="sdm-item"><span class="sdm-dot" style="background:var(--blue);"></span><span class="sdm-label">Intake</span><span class="sdm-val" id="waterDetailGlasses">—</span></div>
       </div>
     </div>
-    <div class="samsung-week-summary">
+    <div class="insight-week-summary">
       <span class="sws-label">Daily Avg</span>
       <span class="sws-value" id="waterWeekAvg">—</span>
       <span class="sws-unit">L/day</span>
@@ -249,9 +249,9 @@
     </div>
   </div>
 
-  <div class="card samsung-history-card" id="sleepHistoryCard">
+  <div class="card insight-history-card" id="sleepHistoryCard">
     <h3>Sleep History (Last 7 Days)</h3>
-    <div class="samsung-chart-wrap"><canvas id="sleepHistoryChart"></canvas></div>
+    <div class="insight-chart-wrap"><canvas id="sleepHistoryChart"></canvas></div>
   </div>
 
   <div class="card">
@@ -315,9 +315,9 @@
     <div class="heatmap-grid" id="heatmapGrid"></div>
   </div>
 
-  <div class="card samsung-history-card" id="workoutCompletionCard">
+  <div class="card insight-history-card" id="workoutCompletionCard">
     <h3>Workout Completion</h3>
-    <div class="samsung-chart-wrap"><canvas id="workoutCompletionChart"></canvas></div>
+    <div class="insight-chart-wrap"><canvas id="workoutCompletionChart"></canvas></div>
     <div class="sleep-stats-grid">
       <div class="sleep-stat-card"><div class="sleep-stat-val" id="workoutCompRate">—</div><div class="sleep-stat-lbl">Completion Rate</div></div>
       <div class="sleep-stat-card"><div class="sleep-stat-val" id="workoutStreakVal">—</div><div class="sleep-stat-lbl">Current Streak</div></div>
@@ -332,8 +332,8 @@
       <button class="range-btn" data-range="90">90D</button>
       <button class="range-btn" data-range="all">All</button>
     </div>
-    <div class="samsung-chart-wrap"><canvas id="chartCalories"></canvas></div>
-    <div class="samsung-chart-wrap" style="margin-top:10px;"><canvas id="chartMacros"></canvas></div>
+    <div class="insight-chart-wrap"><canvas id="chartCalories"></canvas></div>
+    <div class="insight-chart-wrap" style="margin-top:10px;"><canvas id="chartMacros"></canvas></div>
   </div>
 
   <div class="card" id="macroBreakdownCard">
@@ -353,7 +353,7 @@
       <div class="sleep-stat-card"><div class="sleep-stat-val" id="dataSleepAvgBedtime">—</div><div class="sleep-stat-lbl">Avg Bedtime</div></div>
       <div class="sleep-stat-card"><div class="sleep-stat-val" id="dataSleepAvgWakeTime">—</div><div class="sleep-stat-lbl">Avg Wake</div></div>
     </div>
-    <div class="samsung-chart-wrap" style="margin-top:12px;"><canvas id="dataSleepChart"></canvas></div>
+    <div class="insight-chart-wrap" style="margin-top:12px;"><canvas id="dataSleepChart"></canvas></div>
     <button class="btn-link-action" id="btnViewFullSleep" style="margin-top:14px;">View Full Sleep Data →</button>
   </div>
 

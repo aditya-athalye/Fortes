@@ -164,9 +164,9 @@ All notable changes to **Fortes** (formerly Vira, formerly Ironman Tracker) are 
 - Water history widget
 - Package size increase (8.4MB) due to new assets
 
-## [v3.0] — 2026-04 — Samsung-Style Charts
+## [v3.0] — 2026-04 — Insight-style Charts
 
-- Samsung Health-inspired chart history (7-day strip + bar charts)
+- Insight Health-inspired chart history (7-day strip + bar charts)
 - Macro analytics dashboard
 - Interactive date strip navigation
 

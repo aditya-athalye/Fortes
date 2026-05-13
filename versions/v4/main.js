@@ -168,7 +168,7 @@ async function initWaterHandlers() {
     document.getElementById('btnRemoveWater').addEventListener('click', () => updateWater(-1));
 }
 
-// ─── Water History (Samsung-Style) ───
+// ─── Water History (Insight-style) ───
 let waterChartInstance = null;
 let waterWeekOffset = 0;
 
@@ -506,7 +506,7 @@ function initFoodDatePicker() {
     });
 }
 
-// ─── Samsung-Style Macro History (Unlimited, All Time) ───
+// ─── Insight-style Macro History (Unlimited, All Time) ───
 let historyChartInstance = null;
 let historyWeekOffset = 0; // 0 = current week, 1 = last week, etc.
 
@@ -835,7 +835,7 @@ async function setupHeatmapNav() {
     });
 }
 
-// ─── Samsung-Style Range Charts (Analytics) ───
+// ─── Insight-style Range Charts (Analytics) ───
 async function renderRangeCharts(numDays) {
     const allFoodLogs = await db.foodLogs.toArray();
     const installDate = await getInstallDate();

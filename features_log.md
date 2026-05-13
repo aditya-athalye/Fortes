@@ -63,7 +63,7 @@ Configure customized times for Morning Workouts, Nighttime Previews, recurring W
 ### 21. Dynamic Notification Badges
 Visual red dot indicators on navigation icons silently alert you of pending tasks, like completing an evening workout.
 
-### 22. Samsung-style Actionable Analytics
+### 22. Insight-style Actionable Analytics
 Tap any summary chart or stat block to launch a full-screen, detailed 30-day interactive analysis view.
 
 ### 23. Lifetime Metric Tracking

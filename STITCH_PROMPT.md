@@ -126,7 +126,7 @@ This is the landing screen. Shows today's summary at a glance.
   - Left: food name (bold) + serving info (mono small text)
   - Right: calorie count (large condensed number) + edit/delete icon buttons
 
-### Nutrition History Card (Samsung-style)
+### Nutrition History Card (Insight-style)
 - Title: "Nutrition History"
 - **Date strip**: horizontal scrollable 7-day strip with ◀ ▶ nav
   - Each day shows: 3-letter day name + date number
@@ -138,7 +138,7 @@ This is the landing screen. Shows today's summary at a glance.
 - **Day detail panel**: shows selected day's macro breakdown with colored dots
 - **Week summary bar**: "Weekly Avg: XXXX kcal/day" in an accent-tinted panel
 
-### Water History Card (Samsung-style)
+### Water History Card (Insight-style)
 - Same layout pattern as Nutrition History
 - Date strip + bar chart (water-blue gradient bars) + detail panel + daily average
 

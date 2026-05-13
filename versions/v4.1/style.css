@@ -226,13 +226,13 @@ body {
 .my-food-actions button:hover { border-color: var(--danger); color: var(--danger); }
 .my-food-actions button.add-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-/* ═══════════════ Samsung-Style History Card ═══════════════ */
-.samsung-history-card { overflow: hidden; cursor: pointer; }
+/* ═══════════════ Insight-style History Card ═══════════════ */
+.Insight-history-card { overflow: hidden; cursor: pointer; }
 
-.samsung-date-strip {
+.Insight-date-strip {
   display: flex; align-items: center; gap: 4px; margin-bottom: 12px;
 }
-.samsung-date-strip .strip-nav {
+.Insight-date-strip .strip-nav {
   width: 28px; height: 28px; font-size: 10px; flex-shrink: 0;
 }
 .strip-dates {
@@ -258,20 +258,20 @@ body {
 .strip-date-item.has-data .strip-num { color: var(--text-primary); }
 .strip-date-item:hover:not(.active) { background: rgba(255,255,255,0.05); }
 
-.samsung-chart-wrap {
+.Insight-chart-wrap {
   background: var(--bg-secondary); border-radius: 12px; padding: 12px 8px;
   margin-bottom: 12px;
 }
 
-.samsung-day-detail {
+.Insight-day-detail {
   padding: 12px; background: var(--bg-secondary); border-radius: 8px;
   margin-bottom: 8px;
 }
-.samsung-detail-date {
+.Insight-detail-date {
   font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600;
   color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;
 }
-.samsung-detail-macros {
+.Insight-detail-macros {
   display: flex; flex-direction: column; gap: 6px;
 }
 .sdm-item {
@@ -283,7 +283,7 @@ body {
 .sdm-label { flex: 1; color: var(--text-secondary); font-size: 12px; }
 .sdm-val { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 15px; }
 
-.samsung-week-summary {
+.Insight-week-summary {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   padding: 8px 12px; background: var(--accent-dim); border-radius: 6px;
   border: 1px solid rgba(201,168,76,0.15);
@@ -335,7 +335,7 @@ body {
 .heatmap-cell.both { background: rgba(201,168,76,0.3); border: 1px solid rgba(201,168,76,0.6); color: var(--accent); }
 .heatmap-cell.future { background: transparent; border: 1px solid var(--border); color: var(--border); }
 
-/* ═══════════════ Samsung-Style Analytics ═══════════════ */
+/* ═══════════════ Insight-style Analytics ═══════════════ */
 .range-selector { display: flex; gap: 4px; margin-bottom: 16px; }
 .range-btn { 
   flex: 1; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-secondary); 

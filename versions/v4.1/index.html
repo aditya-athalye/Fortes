@@ -124,51 +124,51 @@
         <div id="dailyFoodLog" class="food-log-list"></div>
       </div>
 
-      <!-- Samsung-Style Macro History (All Time, Unlimited) -->
-      <div class="card mt-1 samsung-history-card" id="nutritionHistoryCard">
+      <!-- Insight-style Macro History (All Time, Unlimited) -->
+      <div class="card mt-1 Insight-history-card" id="nutritionHistoryCard">
         <h3>Nutrition History</h3>
-        <div class="samsung-date-strip" id="historyDateStrip">
+        <div class="Insight-date-strip" id="historyDateStrip">
           <button class="btn-icon strip-nav" id="historyStripPrev" style="font-size:12px;">◀</button>
           <div class="strip-dates" id="historyStripDates"></div>
           <button class="btn-icon strip-nav" id="historyStripNext" style="font-size:12px;">▶</button>
         </div>
-        <div class="samsung-chart-wrap">
+        <div class="Insight-chart-wrap">
           <canvas id="historyChart"></canvas>
         </div>
-        <div class="samsung-day-detail" id="historyDayDetail">
-          <div class="samsung-detail-date" id="historyDetailDate">Select a day</div>
-          <div class="samsung-detail-macros" id="historyDetailMacros">
+        <div class="Insight-day-detail" id="historyDayDetail">
+          <div class="Insight-detail-date" id="historyDetailDate">Select a day</div>
+          <div class="Insight-detail-macros" id="historyDetailMacros">
             <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent)"></div><span class="sdm-label">Calories</span><span class="sdm-val" id="histDetailCal">—</span></div>
             <div class="sdm-item"><div class="sdm-dot" style="background:var(--info)"></div><span class="sdm-label">Protein</span><span class="sdm-val" id="histDetailPro">—</span></div>
             <div class="sdm-item"><div class="sdm-dot" style="background:var(--accent)"></div><span class="sdm-label">Carbs</span><span class="sdm-val" id="histDetailCarb">—</span></div>
             <div class="sdm-item"><div class="sdm-dot" style="background:#d4915c"></div><span class="sdm-label">Fats</span><span class="sdm-val" id="histDetailFat">—</span></div>
           </div>
         </div>
-        <div class="samsung-week-summary" id="historyWeekSummary">
+        <div class="Insight-week-summary" id="historyWeekSummary">
           <span class="sws-label">Weekly Avg</span>
           <span class="sws-value" id="histWeekAvgCal">—</span>
           <span class="sws-unit">kcal/day</span>
         </div>
       </div>
 
-      <!-- Samsung-Style Water History (All Time, Unlimited) -->
-      <div class="card mt-1 samsung-history-card" id="waterHistoryCard">
+      <!-- Insight-style Water History (All Time, Unlimited) -->
+      <div class="card mt-1 Insight-history-card" id="waterHistoryCard">
         <h3>💧 Water History</h3>
-        <div class="samsung-date-strip">
+        <div class="Insight-date-strip">
           <button class="btn-icon strip-nav" id="waterStripPrev" style="font-size:12px;">◀</button>
           <div class="strip-dates" id="waterStripDates"></div>
           <button class="btn-icon strip-nav" id="waterStripNext" style="font-size:12px;">▶</button>
         </div>
-        <div class="samsung-chart-wrap">
+        <div class="Insight-chart-wrap">
           <canvas id="waterHistoryChart"></canvas>
         </div>
-        <div class="samsung-day-detail">
-          <div class="samsung-detail-date" id="waterDetailDate">Today</div>
-          <div class="samsung-detail-macros">
+        <div class="Insight-day-detail">
+          <div class="Insight-detail-date" id="waterDetailDate">Today</div>
+          <div class="Insight-detail-macros">
             <div class="sdm-item"><div class="sdm-dot" style="background:var(--water-color)"></div><span class="sdm-label">Intake</span><span class="sdm-val" id="waterDetailGlasses">—</span></div>
           </div>
         </div>
-        <div class="samsung-week-summary">
+        <div class="Insight-week-summary">
           <span class="sws-label">Daily Avg</span>
           <span class="sws-value" id="waterWeekAvg">—</span>
           <span class="sws-unit">L/day</span>
@@ -600,9 +600,9 @@
       </div>
 
       <!-- Sleep History Chart -->
-      <div class="card samsung-history-card" id="sleepHistoryCard">
+      <div class="card Insight-history-card" id="sleepHistoryCard">
         <h3>Sleep History (Last 7 Days)</h3>
-        <div class="samsung-chart-wrap">
+        <div class="Insight-chart-wrap">
           <canvas id="sleepHistoryChart"></canvas>
         </div>
       </div>
@@ -704,9 +704,9 @@
       </div>
 
       <!-- Workout Completion Chart -->
-      <div class="card samsung-history-card" id="workoutCompletionCard">
+      <div class="card Insight-history-card" id="workoutCompletionCard">
         <h3>Workout Completion</h3>
-        <div class="samsung-chart-wrap">
+        <div class="Insight-chart-wrap">
           <canvas id="workoutCompletionChart"></canvas>
         </div>
         <div class="chart-detail-stats" style="margin-top:12px;">
@@ -721,8 +721,8 @@
         </div>
       </div>
 
-      <!-- Samsung-Style Macro Charts -->
-      <div class="card samsung-history-card" id="nutritionTrendCard">
+      <!-- Insight-style Macro Charts -->
+      <div class="card Insight-history-card" id="nutritionTrendCard">
         <h3>Nutrition Trend</h3>
         <div class="range-selector">
           <button class="range-btn active" data-range="7">7D</button>
@@ -739,7 +739,7 @@
         </div>
       </div>
 
-      <div class="card mt-1 samsung-history-card" id="macroBreakdownCard">
+      <div class="card mt-1 Insight-history-card" id="macroBreakdownCard">
         <h3>Macros Breakdown</h3>
         <canvas id="chartMacros"></canvas>
       </div>
@@ -761,7 +761,7 @@
             <div class="sleep-stat-lbl">Avg Wake Time</div>
           </div>
         </div>
-        <div class="samsung-chart-wrap">
+        <div class="Insight-chart-wrap">
           <canvas id="dataSleepChart"></canvas>
         </div>
         <button class="btn-link-action" id="btnViewFullSleep">View Full Sleep Data →</button>

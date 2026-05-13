@@ -34,7 +34,7 @@ Built entirely with **Vanilla HTML/CSS/JS** (zero frameworks), packaged as a nat
 - Search from a 400+ food database or create custom foods with 19 macro/micronutrient fields
 - Log meals by date with serving adjustments and meal type tagging
 - Edit/delete any food log entry
-- Samsung-style 7-day nutrition history with stacked bar charts
+- Insight-style 7-day nutrition history with stacked bar charts
 - "My Foods" library for quick re-logging
 - Recent foods chip bar for fast access
 
@@ -136,7 +136,7 @@ This app evolved through **15+ versions** over ~2 months of active development. 
 | v1.1 | `ironman-tracker` | Mar 2026 | Basic food logging, calorie counter |
 | v2.0 | `operation-ironman` | Mar 2026 | Capacitor Android packaging, 8-tab navigation |
 | v2.1 | `vira-initial` | Apr 2026 | Rebrand to "Vira", neon green theme, water tracker |
-| v3.0 | `vira-samsung-charts` | Apr 2026 | Samsung-style chart history, macro analytics |
+| v3.0 | `vira-Insight-charts` | Apr 2026 | Insight-style chart history, macro analytics |
 | v3.1 | `vira-backup-water` | Apr 2026 | Filesystem backup, water history widget |
 | v3.2 | `vira-clean-logo` | Apr 2026 | Logo cleanup, icon refinement |
 | v3.3 | `vira-runner-logo` | Apr 2026 | Runner-themed logo iteration |

@@ -268,7 +268,7 @@ async function initWaterHandlers() {
     });
 }
 
-// ─── Water History (Samsung-Style) ───
+// ─── Water History (insight-Style) ───
 let waterChartInstance = null;
 let waterWeekOffset = 0;
 
@@ -692,7 +692,7 @@ function initFoodDatePicker() {
     });
 }
 
-// ─── Samsung-Style Macro History (Unlimited, All Time) ───
+// ─── insight-Style Macro History (Unlimited, All Time) ───
 let historyChartInstance = null;
 let historyWeekOffset = 0;
 
@@ -1350,7 +1350,7 @@ async function setupHeatmapNav() {
     document.getElementById('heatmapPhaseFilter').addEventListener('change', () => { renderHeatmap(heatmapMonth, heatmapFoodDates, heatmapWorkoutDates); });
 }
 
-// ─── Samsung-Style Range Charts (Analytics) ───
+// ─── insight-Style Range Charts (Analytics) ───
 async function renderRangeCharts(numDays) {
     const allFoodLogs = await db.foodLogs.toArray();
     const installDate = await getInstallDate();
